@@ -6,7 +6,8 @@
   <title>BarangayConnect — Barangay Mangga</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/style.css">
+  <!-- ✅ FIXED: removed leading slash — was /styles/style.css which 404s on XAMPP subfolder -->
+  <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
 
@@ -14,25 +15,10 @@
 <div class="orb orb-1"></div>
 <div class="orb orb-2"></div>
 
-<!--
-  PAGE SLOTS
-  The markup for each "page" / "tab" lives in its own file under
-  /pages/ and is fetched at runtime by the loader script below.
-
-    pages/landing.html   →  Landing / marketing page
-    pages/login.html     →  Login form   (injected inside #auth)
-    pages/register.html  →  Register form (injected inside #auth)
-    pages/dashboard.html →  Home dashboard tab
-    pages/complaint.html →  File Complaint tab
-    pages/reports.html   →  My Reports tab
-    pages/emergency.html →  Emergency Contacts tab
-    pages/account.html   →  Account / Settings slide-up panel
--->
-
 <!-- Landing page -->
 <div id="slot-landing"></div>
 
-<!--Auth shell (login + register share this wrapper)-->
+<!-- Auth shell -->
 <div id="auth" class="page">
   <div class="auth-card">
     <div class="auth-head">
@@ -42,14 +28,13 @@
       <button class="auth-tab on" id="tab-login"    onclick="switchAuth('login')">Log In</button>
       <button class="auth-tab"    id="tab-register" onclick="switchAuth('register')">Register</button>
     </div>
-    <div id="slot-login"></div>      <!-- login -->
-    <div id="slot-register"></div>   <!-- register -->
+    <div id="slot-login"></div>
+    <div id="slot-register"></div>
   </div>
 </div>
 
-<!--  App shell -->
+<!-- App shell -->
 <div id="app">
-
   <header class="app-topnav">
     <div class="topnav-left">
       <div class="logo">
@@ -70,29 +55,28 @@
       <div class="avatar" id="user-avatar" title="Account &amp; Settings" onclick="openAccount()">JD</div>
     </div>
   </header>
-
   <main class="app-main">
     <div class="app-container">
-      <div id="slot-dashboard"></div>   <!-- home      -->
-      <div id="slot-complaint"></div>   <!-- services  -->
-      <div id="slot-reports"></div>     <!-- updates   -->
-      <div id="slot-emergency"></div>   <!-- emergency -->
+      <div id="slot-dashboard"></div>
+      <div id="slot-complaint"></div>
+      <div id="slot-reports"></div>
+      <div id="slot-emergency"></div>
     </div>
   </main>
-
 </div>
 
-<!-- Account / Settings panel — rendered outside #app so it overlays everything -->
+<!-- Account panel -->
 <div id="slot-account"></div>
 
 <div class="toast" id="toast"></div>
 
-<!--
-     PARTIAL LOADER
-     Fetches all HTML partials in parallel, injects them into their
-     slots, then dynamically loads app.js once every element exists.
-     -->
 <script>
+  /* ── Partial loader ──────────────────────────────────────────────
+     All URLs are RELATIVE (no leading slash).
+     This makes them work whether the project is at:
+       localhost/               (root)
+       localhost/BarangayConnect/   (subfolder — your XAMPP setup)
+  ──────────────────────────────────────────────────────────────── */
   function loadPartial(url, slotId) {
     return fetch(url)
       .then(function(res) {
@@ -116,7 +100,8 @@
   ])
   .then(function() {
     var s   = document.createElement('script');
-    s.src   = '/javascript/app.js';
+    /* ✅ FIXED: removed leading slash — was /javascript/app.js */
+    s.src   = 'javascript/app.js';
     s.defer = true;
     document.body.appendChild(s);
   })

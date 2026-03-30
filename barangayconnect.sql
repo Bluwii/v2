@@ -1,10 +1,16 @@
 -- ════════════════════════════════════════════
--- barangayconnect.sql
--- Run once to create the database and tables.
+--  barangayconnect.sql
 --
--- How to import:
---   phpMyAdmin → Select barangayconnect DB → SQL tab → paste → Go
---   OR: mysql -u root -p < barangayconnect.sql
+--  HOW TO IMPORT:
+--  1. Open http://localhost/phpmyadmin
+--  2. Click "New" in the left sidebar → name it "barangayconnect" → Create
+--  3. Click the "barangayconnect" database
+--  4. Click the "Import" tab
+--  5. Choose this file → click Go
+--
+--  DEFAULT LOGIN CREDENTIALS AFTER IMPORT:
+--    Admin:    admin@barangay.gov.ph  /  admin123
+--    Resident: juan@example.com       /  admin123
 -- ════════════════════════════════════════════
 
 CREATE DATABASE IF NOT EXISTS barangayconnect
@@ -14,9 +20,11 @@ CREATE DATABASE IF NOT EXISTS barangayconnect
 USE barangayconnect;
 
 -- ── USERS ──────────────────────────────────
--- role = 'user'  → goes to index.html after login
--- role = 'admin' → goes to admin.html after login
-CREATE TABLE IF NOT EXISTS users (
+DROP TABLE IF EXISTS report_timeline;
+DROP TABLE IF EXISTS reports;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
     id            INT UNSIGNED     AUTO_INCREMENT PRIMARY KEY,
     first_name    VARCHAR(80)      NOT NULL,
     last_name     VARCHAR(80)      NOT NULL,
@@ -29,11 +37,11 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 -- ── REPORTS ─────────────────────────────────
-CREATE TABLE IF NOT EXISTS reports (
+CREATE TABLE reports (
     id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ticket_id          VARCHAR(20)  NOT NULL UNIQUE,
     user_id            INT UNSIGNED NOT NULL,
-    category           VARCHAR(120) NOT NULL,
+    category           VARCHAR(300) NOT NULL,
     title              VARCHAR(255) NOT NULL,
     description        TEXT         NOT NULL,
     location           VARCHAR(255) NOT NULL,
@@ -48,7 +56,7 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 
 -- ── REPORT TIMELINE ─────────────────────────
-CREATE TABLE IF NOT EXISTS report_timeline (
+CREATE TABLE report_timeline (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     report_id   INT UNSIGNED NOT NULL,
     step_order  TINYINT UNSIGNED NOT NULL,
@@ -60,25 +68,88 @@ CREATE TABLE IF NOT EXISTS report_timeline (
     UNIQUE KEY uq_step (report_id, step_order)
 );
 
-
 -- ════════════════════════════════════════════
--- SEED ACCOUNTS
--- Both use the password:  admin123
--- Hash generated with:  password_hash('admin123', PASSWORD_BCRYPT)
--- ════════════════════════════════════════════
-
-INSERT IGNORE INTO users (first_name, last_name, email, phone, password_hash, role) VALUES
-('Barangay', 'Admin',    'admin@barangay.gov.ph', '09001234567',
- '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
-
-('Juan', 'dela Cruz',    'juan@example.com',       '09171234567',
- '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user');
-
--- ════════════════════════════════════════════
--- DEFAULT ADMIN PASSWORD IS: admin123
--- Change it after first login using phpMyAdmin:
+--  SEED ACCOUNTS  (password for both = admin123)
 --
--- UPDATE users
--- SET password_hash = '$2y$10$...'   ← generate at bcrypt-generator.com
--- WHERE email = 'admin@barangay.gov.ph';
+--  The hash below is bcrypt of "admin123"
+--  Generated with: password_hash('admin123', PASSWORD_BCRYPT)
+-- ════════════════════════════════════════════
+
+INSERT INTO users (first_name, last_name, email, phone, password_hash, role) VALUES
+(
+    'Barangay', 'Admin',
+    'admin@barangay.gov.ph',
+    '09001234567',
+    '$2y$10$TKh8H1.PfsDHhy57e6ka6OGLPeYjc0xg/bFXBcGhZjWQLmrAEeqiC',
+    'admin'
+),
+(
+    'Juan', 'dela Cruz',
+    'juan@example.com',
+    '09171234567',
+    '$2y$10$TKh8H1.PfsDHhy57e6ka6OGLPeYjc0xg/bFXBcGhZjWQLmrAEeqiC',
+    'user'
+);
+
+-- ════════════════════════════════════════════
+--  SAMPLE REPORTS (linked to Juan)
+-- ════════════════════════════════════════════
+
+SET @uid = (SELECT id FROM users WHERE email = 'juan@example.com' LIMIT 1);
+
+INSERT INTO reports (ticket_id, user_id, category, title, description, location, incident_datetime, status) VALUES
+(
+    'BRG-2026-0042', @uid,
+    'Illegal Dumping',
+    'Illegal dumping beside sitio road',
+    'Large pile of construction waste dumped near Sitio Mabini. Has been there for over a week causing bad odor and blocking pedestrian access.',
+    'Sitio Mabini, near the barangay water pump',
+    '2026-03-22 09:14:00',
+    'resolved'
+),
+(
+    'BRG-2026-0051', @uid,
+    'Noise Disturbance',
+    'Late night karaoke disturbance',
+    'Every Friday and Saturday night, a nearby house plays karaoke until 2-3AM. It has been happening for three weeks and is affecting sleep and work.',
+    'Block 5, Lot 12, Barangay Mangga',
+    '2026-03-24 20:00:00',
+    'progress'
+),
+(
+    'BRG-2026-0055', @uid,
+    'Pothole / Road Damage',
+    'Large pothole on main road',
+    'There is a deep pothole approximately 1 meter wide on the main road near the public school. Two motorcycles have already been damaged.',
+    'P. Burgos St., in front of Elem. School',
+    '2026-03-26 14:15:00',
+    'pending'
+);
+
+-- Timeline for resolved report
+SET @r1 = (SELECT id FROM reports WHERE ticket_id = 'BRG-2026-0042');
+INSERT INTO report_timeline (report_id, step_order, label, event_time, is_done, is_active) VALUES
+(@r1, 1, 'Report Submitted',     'Mar 22, 2026, 09:14 AM', 1, 0),
+(@r1, 2, 'Received by Barangay', 'Mar 22, 2026, 10:30 AM', 1, 0),
+(@r1, 3, 'Assessment',           'Mar 23, 2026, 08:00 AM', 1, 0),
+(@r1, 4, 'Resolved',             'Mar 25, 2026, 03:45 PM', 1, 0);
+
+-- Timeline for in-progress report
+SET @r2 = (SELECT id FROM reports WHERE ticket_id = 'BRG-2026-0051');
+INSERT INTO report_timeline (report_id, step_order, label, event_time, is_done, is_active) VALUES
+(@r2, 1, 'Report Submitted',     'Mar 24, 2026, 08:00 PM', 1, 0),
+(@r2, 2, 'Received by Barangay', 'Mar 24, 2026, 08:30 PM', 1, 0),
+(@r2, 3, 'Assessment',           NULL,                      0, 1),
+(@r2, 4, 'Resolved',             NULL,                      0, 0);
+
+-- Timeline for pending report
+SET @r3 = (SELECT id FROM reports WHERE ticket_id = 'BRG-2026-0055');
+INSERT INTO report_timeline (report_id, step_order, label, event_time, is_done, is_active) VALUES
+(@r3, 1, 'Report Submitted',     'Mar 26, 2026, 02:15 PM', 1, 0),
+(@r3, 2, 'Received by Barangay', NULL,                      0, 0),
+(@r3, 3, 'Assessment',           NULL,                      0, 0),
+(@r3, 4, 'Resolved',             NULL,                      0, 0);
+
+-- ════════════════════════════════════════════
+--  DONE. Default password for all accounts: admin123
 -- ════════════════════════════════════════════

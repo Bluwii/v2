@@ -1,16 +1,24 @@
 /* ═══════════════════════════════════════════
    BARANGAYCONNECT — app.js
    Wired to PHP backend via fetch()
+
+   FIXES:
+   1. const API = 'api'  (no leading slash — was '/api' which breaks on XAMPP subfolders)
+   2. All report fetches now use 'report' (singular) to match actual folder name api/report/
+   3. doLogout() redirects to 'index.html' not 'login.html' which doesn't exist
    ═══════════════════════════════════════════ */
 
 /* ── STATE ── */
-let currentUser = null;
-let reports      = [];          // loaded from api/reports/get.php
+let currentUser   = null;
+let reports       = [];
 let selectedChips = [];
 
 /* ── API BASE ──
-   If your XAMPP project folder is named differently, update this. */
-const API = '/api';
+   NO leading slash — makes the path relative to the current page location.
+   With '/api' (absolute), XAMPP at localhost/barangayconnect/ looks for
+   localhost/api/ which doesn't exist. With 'api' (relative) it correctly
+   finds localhost/barangayconnect/api/. */
+const API = 'api';
 
 
 /* ════════════════════════════════════════════
@@ -30,15 +38,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ────────────────────────────────────────────
    bootSession
-   Reads sessionStorage (written by login.html).
-   If valid → skip landing and open dashboard.
+   Reads sessionStorage (written after login).
+   If valid resident session → open dashboard.
    ──────────────────────────────────────────── */
 function bootSession() {
     let auth = null;
     try { auth = JSON.parse(sessionStorage.getItem('bc_auth')); } catch(e) {}
 
     if (!auth || auth.role !== 'user') {
-        /* No session or wrong role → stay on landing */
+        /* No session or admin role → stay on landing */
         return;
     }
 
@@ -52,12 +60,11 @@ function bootSession() {
 
 /* ────────────────────────────────────────────
    applyUserToUI
-   Push currentUser data into every element
    ──────────────────────────────────────────── */
 function applyUserToUI() {
-    safeSet('greet-name',   currentUser.name);
-    safeSet('user-avatar',  currentUser.initials);
-    safeVal('f-name',       currentUser.name);
+    safeSet('greet-name',  currentUser.name);
+    safeSet('user-avatar', currentUser.initials);
+    safeVal('f-name',      currentUser.name);
 }
 
 function safeSet(id, val) {
@@ -71,7 +78,7 @@ function safeVal(id, val) {
 
 
 /* ════════════════════════════════════════════
-   AUTH
+   PAGE NAVIGATION
    ════════════════════════════════════════════ */
 function showPage(id, authTab) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -79,7 +86,8 @@ function showPage(id, authTab) {
     if (id === 'app') {
         document.getElementById('app').classList.add('active');
     } else {
-        document.getElementById(id).classList.add('active');
+        const el = document.getElementById(id);
+        if (el) el.classList.add('active');
     }
     if (id === 'auth' && authTab) switchAuth(authTab);
 }
@@ -93,12 +101,20 @@ function switchAuth(tab) {
     if (formEl) formEl.classList.add('on');
 }
 
-/* Called by pages/login.html button */
+
+/* ════════════════════════════════════════════
+   AUTH — LOGIN
+   Handles both residents and admins.
+   Admin gets redirected to admin.html after login.
+   ════════════════════════════════════════════ */
 function doLogin() {
     const email = document.getElementById('login-email').value.trim();
     const pass  = document.getElementById('login-pass').value;
 
     if (!email || !pass) { showToast('Please fill in all fields', 'error'); return; }
+
+    const btn = document.getElementById('btn-login');
+    if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
 
     fetch(API + '/auth/login.php', {
         method:  'POST',
@@ -107,25 +123,34 @@ function doLogin() {
     })
     .then(r => r.json())
     .then(data => {
-        if (!data.success) { showToast(data.message || 'Login failed', 'error'); return; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
 
-        /* Admin tried to log in via the resident form → redirect */
+        if (!data.success) {
+            showToast(data.message || 'Incorrect email or password', 'error');
+            return;
+        }
+
+        /* ── Admin → redirect to admin panel ── */
         if (data.user.role === 'admin') {
-            sessionStorage.setItem('bc_auth', JSON.stringify({
-                role: 'admin', id: data.user.id,
-                name: data.user.name, email: data.user.email,
-                initials: data.user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)
-            }));
+            const auth = {
+                role:     'admin',
+                id:       data.user.id,
+                name:     data.user.name,
+                email:    data.user.email,
+                initials: data.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+            };
+            sessionStorage.setItem('bc_auth', JSON.stringify(auth));
             window.location.href = 'admin.html';
             return;
         }
 
+        /* ── Resident → open dashboard ── */
         currentUser = {
             role:     'user',
             id:       data.user.id,
             name:     data.user.name,
             email:    data.user.email,
-            initials: data.user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)
+            initials: data.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
         };
         sessionStorage.setItem('bc_auth', JSON.stringify(currentUser));
         applyUserToUI();
@@ -135,10 +160,16 @@ function doLogin() {
             showToast('Welcome, ' + currentUser.name.split(' ')[0] + '!', 'success');
         });
     })
-    .catch(() => showToast('Could not connect to server', 'error'));
+    .catch(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+        showToast('Could not connect to server. Is XAMPP running?', 'error');
+    });
 }
 
-/* Called by pages/register.html button */
+
+/* ════════════════════════════════════════════
+   AUTH — REGISTER
+   ════════════════════════════════════════════ */
 function doRegister() {
     const fname = document.getElementById('reg-fname').value.trim();
     const lname = document.getElementById('reg-lname').value.trim();
@@ -149,6 +180,12 @@ function doRegister() {
     if (!fname || !lname || !email || !phone || !pass) {
         showToast('Please complete all fields', 'error'); return;
     }
+    if (pass.length < 6) {
+        showToast('Password must be at least 6 characters', 'error'); return;
+    }
+
+    const btn = document.getElementById('btn-register');
+    if (btn) { btn.disabled = true; btn.textContent = 'Creating account…'; }
 
     fetch(API + '/auth/register.php', {
         method:  'POST',
@@ -157,12 +194,16 @@ function doRegister() {
     })
     .then(r => r.json())
     .then(data => {
-        if (!data.success) { showToast(data.message || 'Registration failed', 'error'); return; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
+
+        if (!data.success) {
+            showToast(data.message || 'Registration failed', 'error'); return;
+        }
 
         currentUser = {
             role:     'user',
             id:       data.user.id,
-            name:     `${fname} ${lname}`,
+            name:     fname + ' ' + lname,
             email,
             initials: (fname[0] + lname[0]).toUpperCase()
         };
@@ -171,20 +212,30 @@ function doRegister() {
         fetchReports().then(() => {
             showPage('app');
             switchTab('home');
-            showToast('Welcome, ' + fname + '!', 'success');
+            showToast('Welcome, ' + fname + '! Account created.', 'success');
         });
     })
-    .catch(() => showToast('Could not connect to server', 'error'));
+    .catch(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
+        showToast('Could not connect to server. Is XAMPP running?', 'error');
+    });
 }
 
+
+/* ════════════════════════════════════════════
+   AUTH — LOGOUT
+   FIX: redirects to 'index.html' — 'login.html' does not exist
+   ════════════════════════════════════════════ */
 function doLogout() {
     if (!confirm('Sign out of BarangayConnect?')) return;
-    fetch(API + '/auth/logout.php', { method: 'POST' }).finally(() => {
-        sessionStorage.removeItem('bc_auth');
-        currentUser = null;
-        reports     = [];
-        window.location.href = 'login.html';
-    });
+    fetch(API + '/auth/logout.php', { method: 'POST' })
+        .finally(() => {
+            sessionStorage.removeItem('bc_auth');
+            currentUser = null;
+            reports     = [];
+            /* FIX: was 'login.html' which doesn't exist */
+            window.location.href = 'index.html';
+        });
 }
 
 
@@ -194,8 +245,10 @@ function doLogout() {
 function switchTab(tab) {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.tnav-btn').forEach(b => b.classList.remove('on'));
-    document.getElementById('tab-' + tab).classList.add('active');
-    document.getElementById('nav-' + tab).classList.add('on');
+    const tabEl = document.getElementById('tab-' + tab);
+    const navEl = document.getElementById('nav-' + tab);
+    if (tabEl) tabEl.classList.add('active');
+    if (navEl) navEl.classList.add('on');
     if (tab === 'updates') renderUpdates();
     if (tab === 'home')    renderHomeReports();
 }
@@ -203,9 +256,10 @@ function switchTab(tab) {
 
 /* ════════════════════════════════════════════
    FETCH REPORTS FROM PHP
+   FIX: was '/reports/get.php' — actual folder is 'report' (singular)
    ════════════════════════════════════════════ */
 function fetchReports() {
-    return fetch(API + '/reports/get.php')
+    return fetch(API + '/report/get.php')
         .then(r => r.json())
         .then(data => {
             if (data.success) {
@@ -216,7 +270,6 @@ function fetchReports() {
             }
         })
         .catch(() => {
-            /* Server unavailable — keep empty array, show toast */
             showToast('Could not load reports', 'error');
         });
 }
@@ -280,7 +333,8 @@ function resetForm() {
 
 
 /* ════════════════════════════════════════════
-   SUBMIT REPORT → api/reports/create.php
+   SUBMIT REPORT
+   FIX: was '/reports/create.php' — actual folder is 'report' (singular)
    ════════════════════════════════════════════ */
 function submitReport() {
     const loc  = document.getElementById('f-location').value.trim();
@@ -292,17 +346,16 @@ function submitReport() {
     if (desc.length < 20) { showToast('Description too short (min 20 chars)', 'error'); return; }
 
     const btn = document.getElementById('submit-btn');
-    btn.innerHTML = '<span class="loader"></span> Submitting...';
-    btn.disabled  = true;
+    if (btn) { btn.innerHTML = '<span class="loader"></span> Submitting...'; btn.disabled = true; }
 
     const catLabel = selectedChips.join(', ');
 
-    fetch(API + '/reports/create.php', {
+    fetch(API + '/report/create.php', {  /* FIX: 'report' not 'reports' */
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
             category:          catLabel,
-            title:             catLabel.split(',')[0] + ' Issue — ' + loc.split(',')[0],
+            title:             catLabel.split(',')[0].trim() + ' — ' + loc.split(',')[0].trim(),
             description:       desc,
             location:          loc,
             incident_datetime: dt || null
@@ -310,25 +363,21 @@ function submitReport() {
     })
     .then(r => r.json())
     .then(data => {
-        btn.innerHTML = 'Submit Report';
-        btn.disabled  = false;
+        if (btn) { btn.innerHTML = 'Submit Report'; btn.disabled = false; }
 
         if (!data.success) { showToast(data.message || 'Submission failed', 'error'); return; }
 
-        /* Show ticket ID */
         safeSet('ticket-id', data.report.id);
         document.getElementById('form-view').style.display    = 'none';
         document.getElementById('success-view').style.display = 'block';
         document.getElementById('success-view').classList.add('show');
 
-        /* Reload reports from server */
         fetchReports();
         showToast('Report submitted successfully!', 'success');
     })
     .catch(() => {
-        btn.innerHTML = 'Submit Report';
-        btn.disabled  = false;
-        showToast('Could not connect to server', 'error');
+        if (btn) { btn.innerHTML = 'Submit Report'; btn.disabled = false; }
+        showToast('Could not connect to server. Is XAMPP running?', 'error');
     });
 }
 
@@ -487,7 +536,7 @@ function showToast(msg, type = '') {
     t.textContent = msg;
     t.className   = 'toast show ' + type;
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
 
