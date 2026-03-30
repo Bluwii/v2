@@ -1,0 +1,28 @@
+<!-- ════════════════════════════════════════
+     pages/reports.html
+     My Reports tab — injected as #tab-updates
+     Displays accordion list of filed complaints
+     with status filter chips and timeline view
+     ════════════════════════════════════════ -->
+<div class="tab-content" id="tab-updates">
+
+  <!-- Header -->
+  <div class="updates-header">
+    <h2>My Reports</h2>
+    <p>Click any report to view the full status timeline.</p>
+  </div>
+
+  <!-- Status filter chips -->
+  <div class="filter-row">
+    <button class="filter-chip on" onclick="filterReports('all', this)">
+      All <span id="count-all">3</span>
+    </button>
+    <button class="filter-chip" onclick="filterReports('pending', this)">Pending</button>
+    <button class="filter-chip" onclick="filterReports('progress', this)">In Progress</button>
+    <button class="filter-chip" onclick="filterReports('resolved', this)">Resolved</button>
+  </div>
+
+  <!-- Accordion list — rendered by renderUpdates() in app.js -->
+  <div id="updates-list"></div>
+
+</div>

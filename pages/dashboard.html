@@ -1,0 +1,110 @@
+<!-- Home dashboard tab — injected as #tab-home -->
+<div class="tab-content active" id="tab-home">
+  <div class="home-layout">
+
+    <!-- ── LEFT: Activity feed ── -->
+    <div class="home-feed">
+
+      <!-- Greeting card -->
+      <div class="greeting-card">
+        <div class="greeting-inner">
+          <div class="greeting-label">Good day!</div>
+          <div class="greeting-name" id="greet-name">Juan dela Cruz</div>
+          <div class="greeting-sub">Resident · Barangay Mangga<br>Stay updated on your community concerns.</div>
+        </div>
+      </div>
+
+      <!-- Community notice -->
+      <div class="alert-banner">
+        <div class="alert-bar"></div>
+        <div class="alert-content">
+          <h4>Community Notice</h4>
+          <p>Scheduled road clearing along P. Burgos St. on April 2, 2026, 7AM–12PM.</p>
+        </div>
+      </div>
+
+      <!-- Recent reports list -->
+      <div class="section-head">
+        <h3>Recent Reports</h3>
+        <button class="see-all" onclick="switchTab('updates')">See All</button>
+      </div>
+      <div id="recent-reports"></div>
+
+    </div>
+
+    <!-- ── RIGHT: Summary panel ── -->
+    <div class="home-panel">
+      <div class="panel-stats-header">My Summary</div>
+
+      <!-- Total stat (large) -->
+      <div class="big-stat-card bsc-total">
+        <div class="bsc-label">Total Reports Filed</div>
+        <div class="bsc-number" id="stat-total">3</div>
+        <div class="bsc-sub">All time submissions</div>
+      </div>
+
+      <!-- Pending + Resolved side-by-side -->
+      <div class="stat-row-two">
+        <div class="big-stat-card bsc-pending">
+          <div class="bsc-label">Pending</div>
+          <div class="bsc-number" id="stat-pending">1</div>
+          <div class="bsc-sub">Awaiting action</div>
+        </div>
+        <div class="big-stat-card bsc-resolved">
+          <div class="bsc-label">Resolved</div>
+          <div class="bsc-number" id="stat-resolved">2</div>
+          <div class="bsc-sub">Successfully closed</div>
+        </div>
+      </div>
+
+      <!-- Resolution rate progress bar -->
+      <div class="progress-block">
+        <div class="progress-label">
+          <span>Resolution Rate</span>
+          <span class="progress-pct" id="stat-rate">67%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="stat-bar" style="width:67%"></div>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <!-- Quick action buttons -->
+      <div class="quick-actions-label">Quick Actions</div>
+      <div class="quick-actions">
+
+        <div class="qa-btn" onclick="switchTab('services')">
+          
+          <div class="qa-text">
+            <div class="qa-label">File a Report</div>
+            <div class="qa-sub">Submit a complaint</div>
+          </div>
+        </div>
+
+        <div class="qa-btn" onclick="switchTab('updates')">
+          <div class="qa-text">
+            <div class="qa-label">My Updates</div>
+            <div class="qa-sub">Track reports</div>
+          </div>
+        </div>
+
+        <div class="qa-btn" onclick="switchTab('emergency')">
+          <div class="qa-text">
+            <div class="qa-label">Emergency</div>
+            <div class="qa-sub">Hotlines</div>
+          </div>
+        </div>
+
+        <div class="qa-btn" onclick="showToast('Barangay Hall: Open Mon–Fri, 8AM–5PM','success')">
+          <div class="qa-text">
+            <div class="qa-label">Barangay Hall</div>
+            <div class="qa-sub">Hours &amp; location</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

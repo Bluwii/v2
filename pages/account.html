@@ -1,0 +1,74 @@
+<!-- Account / Settings overlay panel
+    Triggered by clicking the avatar in the topnav 
+    -->
+
+<!-- Full-screen overlay backdrop -->
+<div id="account-overlay" class="acct-overlay" onclick="closeAccount(event)">
+
+  <!-- Slide-up panel -->
+  <div class="acct-panel" id="account-panel">
+
+    <!-- Drag handle -->
+    <div class="acct-handle"></div>
+
+    <!-- ── Profile card ── -->
+    <div class="acct-profile-card">
+      <div class="acct-avatar-wrap">
+        <div class="acct-avatar-img" id="acct-avatar-img">JD</div>
+        <button class="acct-avatar-edit" onclick="showToast('Photo upload coming soon','success')">&#9998;</button>
+      </div>
+      <div class="acct-profile-info">
+        <div class="acct-name" id="acct-name">Juan dela Cruz</div>
+        <div class="acct-meta-row">
+          <span class="acct-meta-label">Barangay</span>
+          <span class="acct-meta-value">Barangay Mangga</span>
+        </div>
+        <div class="acct-meta-row">
+          <span class="acct-meta-label">Date Joined</span>
+          <span class="acct-meta-value" id="acct-joined">—</span>
+        </div>
+      </div>
+      <div class="acct-logo-badge">BC</div>
+    </div>
+
+    <!-- ── Preferences ── -->
+    <div class="acct-section-label">Preferences</div>
+    <div class="acct-menu-group">
+      <div class="acct-menu-item" onclick="openAccountModal('personal')">
+        <div class="acct-menu-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+        <div class="acct-menu-text">
+          <div class="acct-menu-title">Personal Information</div>
+          <div class="acct-menu-sub">Name, contact, email</div>
+        </div>
+        <div class="acct-menu-arrow">&#8250;</div>
+      </div>
+    </div>
+
+    <!-- ── Sign out ── -->
+    <button class="acct-signout-btn" onclick="doLogout()">Sign Out</button>
+
+    <div style="height:12px"></div>
+
+  </div>
+</div>
+
+<!-- ── Sub-modal: Personal Information ── -->
+<div id="modal-personal" class="acct-modal-overlay" onclick="closeModal('personal',event)">
+  <div class="acct-modal">
+    <div class="acct-modal-header">
+      <button class="acct-modal-back" onclick="closeModal('personal')">&#8592;</button>
+      <h3>Personal Information</h3>
+    </div>
+    <div class="acct-modal-body">
+      <div class="field"><label>Full Name</label><input type="text" id="pi-name" placeholder="Juan dela Cruz"></div>
+      <div class="field"><label>Email Address</label><input type="email" id="pi-email" placeholder="you@example.com"></div>
+      <div class="field"><label>Contact Number</label><input type="tel" id="pi-phone" placeholder="09XX-XXX-XXXX"></div>
+      <div class="field"><label>Address / Purok</label><input type="text" id="pi-address" placeholder="Purok 3, Barangay Mangga"></div>
+      <button class="btn btn-primary btn-full" onclick="savePersonalInfo()">Save Changes</button>
+    </div>
+  </div>
+</div>

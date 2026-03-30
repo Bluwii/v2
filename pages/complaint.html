@@ -1,0 +1,139 @@
+<!-- File Complaint tab — injected as #tab-services
+    Contains three internal views:
+       1. #cat-view   — chip category selector
+       2. #form-view  — complaint details form
+       3. #success-view — submission confirmation -->
+<div class="tab-content" id="tab-services">
+
+  <!-- ── VIEW 1: Category chip selector ── -->
+  <div id="cat-view">
+    <div class="services-intro">
+      <h2>File a Complaint</h2>
+      <p>Select all categories that apply to your concern, then describe the issue below.</p>
+    </div>
+
+    <div class="cat-section-label">Waste &amp; Environment</div>
+    <div class="cat-chips-row" id="chips-waste">
+      <div class="cat-chip" onclick="toggleChip(this,'Illegal Dumping')">Illegal Dumping</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Clogged Drainage')">Clogged Drainage</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Uncollected Garbage')">Uncollected Garbage</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Open Burning')">Open Burning</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Polluted Waterway')">Polluted Waterway</div>
+    </div>
+
+    <div class="cat-section-label">Peace &amp; Order</div>
+    <div class="cat-chips-row" id="chips-peace">
+      <div class="cat-chip" onclick="toggleChip(this,'Noise Disturbance')">Noise Disturbance</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Suspicious Activity')">Suspicious Activity</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Public Disturbance')">Public Disturbance</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Illegal Gambling')">Illegal Gambling</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Vandalism')">Vandalism</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Trespassing')">Trespassing</div>
+    </div>
+
+    <div class="cat-section-label">Road &amp; Infrastructure</div>
+    <div class="cat-chips-row" id="chips-road">
+      <div class="cat-chip" onclick="toggleChip(this,'Pothole / Road Damage')">Pothole / Road Damage</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Broken Streetlight')">Broken Streetlight</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Obstructed Sidewalk')">Obstructed Sidewalk</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Damaged Signage')">Damaged Signage</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Flooded Road')">Flooded Road</div>
+    </div>
+
+    <div class="cat-section-label">Utilities</div>
+    <div class="cat-chips-row" id="chips-util">
+      <div class="cat-chip" onclick="toggleChip(this,'Water Supply Issue')">Water Supply Issue</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Power Outage')">Power Outage</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Exposed Wiring')">Exposed Wiring</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Water Leak')">Water Leak</div>
+    </div>
+
+    <div class="cat-section-label">Animals &amp; Others</div>
+    <div class="cat-chips-row" id="chips-other">
+      <div class="cat-chip" onclick="toggleChip(this,'Stray Dogs')">Stray Dogs</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Animal Cruelty')">Animal Cruelty</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Dead Animal')">Dead Animal</div>
+      <div class="cat-chip" onclick="toggleChip(this,'Other Concern')">Other Concern</div>
+    </div>
+
+    <!-- Sticky selection bar — shown when ≥1 chip selected -->
+    <div class="cat-selection-bar" id="selection-bar" style="display:none">
+      <div class="selection-bar-inner">
+        <span class="selection-count" id="selection-count">0 selected</span>
+        <div class="selection-tags" id="selection-tags"></div>
+      </div>
+      <button class="btn btn-primary" onclick="proceedToForm()">Continue</button>
+    </div>
+  </div>
+
+  <!-- ── VIEW 2: Complaint details form ── -->
+  <div id="form-view" style="display:none">
+    <button class="form-back" onclick="showCatView()">← Back to Categories</button>
+
+    <div class="report-form-wrap">
+      <div class="form-header">
+        <!-- Category badge pills injected by JS -->
+        <div class="form-cat-badges" id="form-cat-label"></div>
+        <h2>Describe the Issue</h2>
+        <p>Provide as much detail as possible to help officials respond effectively.</p>
+      </div>
+
+      <div class="form-two-col">
+        <div class="field">
+          <label>Exact Location</label>
+          <input type="text" id="f-location" placeholder="e.g. Corner P. Burgos &amp; Mabini St.">
+        </div>
+        <div class="field">
+          <label>Date / Time</label>
+          <input type="datetime-local" id="f-datetime">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Attach Photo Evidence</label>
+        <div class="img-upload-area" id="upload-area" onclick="triggerUpload()">
+          <div class="upload-icon-wrap">+</div>
+          <div class="upload-text">Tap to add a photo</div>
+          <div class="upload-hint">JPG, PNG · Max 5MB</div>
+          <img class="img-preview" id="img-preview" src="" alt="">
+          <button class="img-remove" onclick="removeImage(event)">✕</button>
+        </div>
+        <input type="file" class="upload-input" id="file-input" accept="image/*" onchange="handleImageUpload(event)">
+      </div>
+
+      <div class="field">
+        <label>Description</label>
+        <textarea id="f-desc" rows="5" maxlength="500"
+          placeholder="Describe the issue in detail — what happened, when it started, who is affected..."
+          oninput="updateCharCount(this)"></textarea>
+        <div class="field-foot">
+          <span class="field-hint">Be specific and factual</span>
+          <span class="char-count" id="char-count">0 / 500</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="f-name" placeholder="Auto-filled from account">
+      </div>
+
+      <button class="btn btn-primary btn-full" id="submit-btn" onclick="submitReport()">
+        Submit Report
+      </button>
+    </div>
+  </div>
+
+  <!-- ── VIEW 3: Submission success ── -->
+  <div class="success-wrap" id="success-view">
+    <div class="success-icon">&#10003;</div>
+    <h2>Report Submitted!</h2>
+    <p>Your complaint has been received by Barangay Mangga officials.</p>
+    <div class="ticket-id" id="ticket-id">BRG-2026-0000</div>
+    <p style="font-size:.82rem;color:var(--muted)">Save your Ticket ID to track this report.</p>
+    <div class="success-btns">
+      <button class="btn btn-primary" onclick="switchTab('updates')">Track Report</button>
+      <button class="btn btn-ghost" onclick="showCatView()">+ New Report</button>
+    </div>
+  </div>
+
+</div>

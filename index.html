@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarangayConnect — Barangay Mangga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/style.css">
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!--
+  PAGE SLOTS
+  The markup for each "page" / "tab" lives in its own file under
+  /pages/ and is fetched at runtime by the loader script below.
+
+    pages/landing.html   →  Landing / marketing page
+    pages/login.html     →  Login form   (injected inside #auth)
+    pages/register.html  →  Register form (injected inside #auth)
+    pages/dashboard.html →  Home dashboard tab
+    pages/complaint.html →  File Complaint tab
+    pages/reports.html   →  My Reports tab
+    pages/emergency.html →  Emergency Contacts tab
+    pages/account.html   →  Account / Settings slide-up panel
+-->
+
+<!-- Landing page -->
+<div id="slot-landing"></div>
+
+<!--Auth shell (login + register share this wrapper)-->
+<div id="auth" class="page">
+  <div class="auth-card">
+    <div class="auth-head">
+      <span>Barangay<em>Connect</em></span>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tab-login"    onclick="switchAuth('login')">Log In</button>
+      <button class="auth-tab"    id="tab-register" onclick="switchAuth('register')">Register</button>
+    </div>
+    <div id="slot-login"></div>      <!-- login -->
+    <div id="slot-register"></div>   <!-- register -->
+  </div>
+</div>
+
+<!--  App shell -->
+<div id="app">
+
+  <header class="app-topnav">
+    <div class="topnav-left">
+      <div class="logo">
+        <span>Barangay<em>Connect</em></span>
+      </div>
+    </div>
+    <nav class="topnav-tabs">
+      <button class="tnav-btn on"   id="nav-home"      onclick="switchTab('home')">Home</button>
+      <button class="tnav-btn"      id="nav-services"  onclick="switchTab('services')">File Complaint</button>
+      <button class="tnav-btn"      id="nav-updates"   onclick="switchTab('updates')">My Reports</button>
+      <button class="tnav-btn emer" id="nav-emergency" onclick="switchTab('emergency')">Emergency</button>
+    </nav>
+    <div class="topnav-right">
+      <div class="notif-btn" onclick="showToast('No new notifications','success')">
+        <span class="notif-icon">&#9993;</span>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="avatar" id="user-avatar" title="Account &amp; Settings" onclick="openAccount()">JD</div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="app-container">
+      <div id="slot-dashboard"></div>   <!-- home      -->
+      <div id="slot-complaint"></div>   <!-- services  -->
+      <div id="slot-reports"></div>     <!-- updates   -->
+      <div id="slot-emergency"></div>   <!-- emergency -->
+    </div>
+  </main>
+
+</div>
+
+<!-- Account / Settings panel — rendered outside #app so it overlays everything -->
+<div id="slot-account"></div>
+
+<div class="toast" id="toast"></div>
+
+<!--
+     PARTIAL LOADER
+     Fetches all HTML partials in parallel, injects them into their
+     slots, then dynamically loads app.js once every element exists.
+     -->
+<script>
+  function loadPartial(url, slotId) {
+    return fetch(url)
+      .then(function(res) {
+        if (!res.ok) throw new Error('Cannot load ' + url + ' (' + res.status + ')');
+        return res.text();
+      })
+      .then(function(html) {
+        document.getElementById(slotId).innerHTML = html;
+      });
+  }
+
+  Promise.all([
+    loadPartial('pages/landing.html',   'slot-landing'),
+    loadPartial('pages/login.html',     'slot-login'),
+    loadPartial('pages/register.html',  'slot-register'),
+    loadPartial('pages/dashboard.html', 'slot-dashboard'),
+    loadPartial('pages/complaint.html', 'slot-complaint'),
+    loadPartial('pages/reports.html',   'slot-reports'),
+    loadPartial('pages/emergency.html', 'slot-emergency'),
+    loadPartial('pages/account.html',   'slot-account'),
+  ])
+  .then(function() {
+    var s   = document.createElement('script');
+    s.src   = '/javascript/app.js';
+    s.defer = true;
+    document.body.appendChild(s);
+  })
+  .catch(function(err) {
+    console.error('Partial load error:', err);
+    document.body.innerHTML +=
+      '<div style="color:#ff5c3a;padding:40px 48px;font-family:sans-serif;line-height:1.7">' +
+      '<strong>Setup required</strong><br>' +
+      'The page partials failed to load because browsers block <code>fetch()</code> on <code>file://</code> URLs.<br><br>' +
+      'Please serve the project from a local web server:<br>' +
+      '<code style="background:#142238;padding:4px 10px;border-radius:6px;display:inline-block;margin-top:6px">' +
+      'npx serve .</code>&nbsp; or use <strong>VS Code Live Server</strong>.' +
+      '</div>';
+  });
+</script>
+
+</body>
+</html>
