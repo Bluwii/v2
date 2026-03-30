@@ -8,11 +8,7 @@ let currentUser   = null;
 let reports       = [];
 let selectedChips = [];
 
-/* ── API BASE ──
-   NO leading slash — makes the path relative to the current page location.
-   With '/api' (absolute), XAMPP at localhost/barangayconnect/ looks for
-   localhost/api/ which doesn't exist. With 'api' (relative) it correctly
-   finds localhost/barangayconnect/api/. */
+/* ── API BASE ──*/
 const API = 'api';
 
 
