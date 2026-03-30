@@ -1,12 +1,7 @@
-/* ═══════════════════════════════════════════
+/* 
    BARANGAYCONNECT — app.js
    Wired to PHP backend via fetch()
-
-   FIXES:
-   1. const API = 'api'  (no leading slash — was '/api' which breaks on XAMPP subfolders)
-   2. All report fetches now use 'report' (singular) to match actual folder name api/report/
-   3. doLogout() redirects to 'index.html' not 'login.html' which doesn't exist
-   ═══════════════════════════════════════════ */
+ */
 
 /* ── STATE ── */
 let currentUser   = null;
@@ -224,7 +219,6 @@ function doRegister() {
 
 /* ════════════════════════════════════════════
    AUTH — LOGOUT
-   FIX: redirects to 'index.html' — 'login.html' does not exist
    ════════════════════════════════════════════ */
 function doLogout() {
     if (!confirm('Sign out of BarangayConnect?')) return;
@@ -256,7 +250,6 @@ function switchTab(tab) {
 
 /* ════════════════════════════════════════════
    FETCH REPORTS FROM PHP
-   FIX: was '/reports/get.php' — actual folder is 'report' (singular)
    ════════════════════════════════════════════ */
 function fetchReports() {
     return fetch(API + '/report/get.php')
@@ -334,7 +327,6 @@ function resetForm() {
 
 /* ════════════════════════════════════════════
    SUBMIT REPORT
-   FIX: was '/reports/create.php' — actual folder is 'report' (singular)
    ════════════════════════════════════════════ */
 function submitReport() {
     const loc  = document.getElementById('f-location').value.trim();
