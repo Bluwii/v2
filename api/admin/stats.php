@@ -1,6 +1,5 @@
 <?php
 /* ════════════════════════════════════════
-   api/admin/stats.php
    GET — returns aggregate counts for admin dashboard
    Admin only.
    ════════════════════════════════════════ */

@@ -1,6 +1,5 @@
 <?php
-/* ════════════════════════════════════════
-   api/auth/logout.php
+/* ═══════════════════════════════════════
    POST (no body) — destroys PHP session
    ════════════════════════════════════════ */
 require_once __DIR__ . '/../config/helpers.php';

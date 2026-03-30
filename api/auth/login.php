@@ -1,6 +1,5 @@
 <?php
-/* ════════════════════════════════════════
-   api/auth/login.php
+/* ═══════════════════════════════════════
    POST { email, password }
    Returns { success, user: { id, name, email, role } }
    ════════════════════════════════════════ */

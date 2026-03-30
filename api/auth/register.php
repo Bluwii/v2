@@ -1,6 +1,5 @@
 <?php
 /* ════════════════════════════════════════
-   api/auth/register.php
    POST { first_name, last_name, email, phone, password }
    Returns { success, user }
    ════════════════════════════════════════ */

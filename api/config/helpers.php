@@ -1,9 +1,4 @@
 <?php
-/* ════════════════════════════════════════
-   api/config/helpers.php
-   Shared across every PHP endpoint.
-   ════════════════════════════════════════ */
-
 /* Buffer ALL output — prevents "headers already sent" errors
    if there's any whitespace before <?php or between files */
 ob_start();

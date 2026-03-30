@@ -1,15 +1,12 @@
 <?php
 /* ════════════════════════════════════════
-   api/config/db.php
-   ────────────────────────────────────────
-   Edit DB_USER and DB_PASS if needed.
    Default XAMPP:  root / (blank password)
    ════════════════════════════════════════ */
 
 define('DB_HOST',    'localhost');
 define('DB_NAME',    'barangayconnect');
 define('DB_USER',    'root');
-define('DB_PASS',    '');          /* ← blank by default on XAMPP */
+define('DB_PASS',    '');          
 define('DB_CHARSET', 'utf8mb4');
 
 function getDB(): PDO {
@@ -27,9 +24,6 @@ function getDB(): PDO {
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
     } catch (PDOException $e) {
-        /* Return a proper JSON error instead of a PHP crash page.
-           The .catch() in fetch() won't fire — instead the JS will
-           get { success: false, message: "..." } and show a real error. */
         ob_end_clean();
         http_response_code(500);
         header('Content-Type: application/json; charset=utf-8');

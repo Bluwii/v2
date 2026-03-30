@@ -6,7 +6,6 @@
   <title>BarangayConnect — Barangay Mangga</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-  <!-- ✅ FIXED: removed leading slash — was /styles/style.css which 404s on XAMPP subfolder -->
   <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
@@ -71,12 +70,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  /* ── Partial loader ──────────────────────────────────────────────
-     All URLs are RELATIVE (no leading slash).
-     This makes them work whether the project is at:
-       localhost/               (root)
-       localhost/BarangayConnect/   (subfolder — your XAMPP setup)
-  ──────────────────────────────────────────────────────────────── */
+  /* Partial loader */
   function loadPartial(url, slotId) {
     return fetch(url)
       .then(function(res) {
@@ -100,7 +94,6 @@
   ])
   .then(function() {
     var s   = document.createElement('script');
-    /* ✅ FIXED: removed leading slash — was /javascript/app.js */
     s.src   = 'javascript/app.js';
     s.defer = true;
     document.body.appendChild(s);

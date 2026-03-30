@@ -1,16 +1,10 @@
 -- ════════════════════════════════════════════
 --  barangayconnect.sql
---
---  HOW TO IMPORT:
---  1. Open http://localhost/phpmyadmin
---  2. Click "New" in the left sidebar → name it "barangayconnect" → Create
---  3. Click the "barangayconnect" database
---  4. Click the "Import" tab
---  5. Choose this file → click Go
---
+--  Open http://localhost/phpmyadmin
+--  and import this SQL file to create the database and tables with sample data.
 --  DEFAULT LOGIN CREDENTIALS AFTER IMPORT:
---    Admin:    admin@barangay.gov.ph  /  admin123
---    Resident: juan@example.com       /  admin123
+--    Admin:    admin@barangay.gov.ph  /  password
+--    Resident: juan@example.com       /  password
 -- ════════════════════════════════════════════
 
 CREATE DATABASE IF NOT EXISTS barangayconnect
@@ -19,7 +13,7 @@ CREATE DATABASE IF NOT EXISTS barangayconnect
 
 USE barangayconnect;
 
--- ── USERS ──────────────────────────────────
+-- ── USERS
 DROP TABLE IF EXISTS report_timeline;
 DROP TABLE IF EXISTS reports;
 DROP TABLE IF EXISTS users;
@@ -36,7 +30,7 @@ CREATE TABLE users (
     updated_at    DATETIME         ON UPDATE CURRENT_TIMESTAMP
 );
 
--- ── REPORTS ─────────────────────────────────
+-- ── REPORTS
 CREATE TABLE reports (
     id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ticket_id          VARCHAR(20)  NOT NULL UNIQUE,
@@ -55,7 +49,7 @@ CREATE TABLE reports (
     INDEX idx_date   (created_at)
 );
 
--- ── REPORT TIMELINE ─────────────────────────
+-- ── REPORT TIMELINE 
 CREATE TABLE report_timeline (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     report_id   INT UNSIGNED NOT NULL,
@@ -68,12 +62,9 @@ CREATE TABLE report_timeline (
     UNIQUE KEY uq_step (report_id, step_order)
 );
 
--- ════════════════════════════════════════════
---  SEED ACCOUNTS  (password for both = admin123)
---
+
 --  The hash below is bcrypt of "admin123"
---  Generated with: password_hash('admin123', PASSWORD_BCRYPT)
--- ════════════════════════════════════════════
+--  Generated with: password_hash('password', PASSWORD_BCRYPT)
 
 INSERT INTO users (first_name, last_name, email, phone, password_hash, role) VALUES
 (
@@ -91,9 +82,7 @@ INSERT INTO users (first_name, last_name, email, phone, password_hash, role) VAL
     'user'
 );
 
--- ════════════════════════════════════════════
---  SAMPLE REPORTS (linked to Juan)
--- ════════════════════════════════════════════
+-- SAMPLE REPORTS (linked to Juan)
 
 SET @uid = (SELECT id FROM users WHERE email = 'juan@example.com' LIMIT 1);
 
@@ -151,5 +140,5 @@ INSERT INTO report_timeline (report_id, step_order, label, event_time, is_done, 
 (@r3, 4, 'Resolved',             NULL,                      0, 0);
 
 -- ════════════════════════════════════════════
---  DONE. Default password for all accounts: admin123
+--  Default password for all accounts: password
 -- ════════════════════════════════════════════

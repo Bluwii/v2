@@ -7,17 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
   <style>
-/*
-  FIXES APPLIED TO admin.html:
-  1. Removed the separate admin login screen entirely.
-     Login now happens on index.html (one login for everyone).
-     Admin gets redirected here after login by app.js when role === 'admin'.
-  2. const API = 'api' — no leading slash (was '/api' which broke XAMPP subfolder paths).
-  3. All fetch paths fixed: 'report' (singular) instead of 'reports' (plural)
-     to match actual folder name api/report/.
-  4. doAdminLogout() redirects to 'index.html' not 'login.html' (doesn't exist).
-  5. Added session check on page load — if no valid admin session, redirects to index.html.
-*/
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -76,7 +65,7 @@ h1,h2,h3,h4{font-family:'Syne',sans-serif}
 .admin-sidebar{width:var(--side-w);flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
 .sidebar-brand{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
 .sidebar-brand .logo-mark{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#008F74);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:11px;color:#050C17;margin-bottom:10px}
-.sidebar-brand .brand-name{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800}
+.sidebar-brand .brand-name{font-family:'Syne',sans-serif;font-size:.8rem;font-weight:800}
 .sidebar-brand .brand-name em{color:var(--accent);font-style:normal}
 .sidebar-brand .brand-sub{font-size:.69rem;color:var(--a2);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-top:2px}
 .sidebar-nav{padding:14px 10px;flex:1}
@@ -201,21 +190,20 @@ td{padding:12px 16px;font-size:.84rem;vertical-align:middle}
 <div id="admin-shell">
   <aside class="admin-sidebar">
     <div class="sidebar-brand">
-      <div class="logo-mark">BC</div>
       <div class="brand-name">Barangay<em>Connect</em></div>
       <div class="brand-sub">Admin Panel</div>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-label">Main</div>
       <button class="nav-item active" id="snav-overview" onclick="showSection('overview')">
-        <div class="nav-icon">&#9632;</div> Overview
+        <div></div> Overview
       </button>
       <button class="nav-item" id="snav-reports" onclick="showSection('reports')">
-        <div class="nav-icon">&#9741;</div> All Reports
+        <div></div> All Reports
       </button>
       <div class="nav-label">Account</div>
       <button class="nav-item" onclick="doAdminLogout()">
-        <div class="nav-icon">&#8592;</div> Sign Out
+        <div></div> Sign Out
       </button>
     </nav>
     <div class="sidebar-footer">
@@ -236,7 +224,6 @@ td{padding:12px 16px;font-size:.84rem;vertical-align:middle}
         <div class="topbar-sub">Barangay Mangga · Management Dashboard</div>
       </div>
       <div class="topbar-right">
-        <div class="live-badge"><div class="live-dot"></div>Live Data</div>
         <button class="btn btn-ghost btn-sm" onclick="refreshData()">Refresh</button>
       </div>
     </div>
@@ -306,17 +293,8 @@ td{padding:12px 16px;font-size:.84rem;vertical-align:middle}
 
 <script>
 /* ════════════════════════════════════════════
-   ADMIN — Fixed version
-   FIXES:
-   1. No separate login — uses index.html for login (one login for all)
-   2. const API = 'api' (relative, no leading slash)
-   3. fetch paths use 'report' (singular) matching actual folder api/report/
-   4. doAdminLogout() → redirects to 'index.html' not 'login.html'
+   ADMIN 
    ════════════════════════════════════════════ */
-
-/* FIX 2: Relative path — no leading slash.
-   '/api' would look at the domain root and fail on XAMPP subfolders.
-   'api' looks relative to the current page (correct). */
 const API = 'api';
 
 let allReports  = [];
@@ -324,9 +302,6 @@ let tableFilter = 'all';
 
 /* ════════════════════════════════════════════
    SESSION CHECK ON PAGE LOAD
-   FIX 1: No separate login screen.
-   Reads sessionStorage set by index.html's login.
-   If no valid admin session → go back to index.html.
    ════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded', () => {
     let auth = null;
@@ -352,9 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ════════════════════════════════════════════
-   DATA
-   FIX 3: fetch paths use 'report' (singular)
-   The actual PHP files are in api/report/ not api/reports/
+   DATA REFRESH
    ════════════════════════════════════════════ */
 function refreshData() {
     /* Load stats */
@@ -369,7 +342,7 @@ function refreshData() {
         })
         .catch(() => showToast('Could not load stats', 'error'));
 
-    /* FIX 3: was '/reports/get.php' — actual folder is 'report' (no s) */
+    /* Load reports */
     fetch(API + '/report/get.php')
         .then(r => r.json())
         .then(data => {
@@ -462,10 +435,10 @@ function filterTable(filter, btn) {
 
 /* ════════════════════════════════════════════
    STATUS UPDATE
-   FIX 3: was '/reports/update.php' → 'report/update.php'
+
    ════════════════════════════════════════════ */
 function changeStatus(ticketId, newStatus) {
-    fetch(API + '/report/update.php', {   /* FIX: 'report' not 'reports' */
+    fetch(API + '/report/update.php', {  
         method:  'PUT',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ ticket_id: ticketId, status: newStatus })
@@ -496,7 +469,6 @@ function changeStatus(ticketId, newStatus) {
 
 /* ════════════════════════════════════════════
    DETAIL MODAL
-   FIX 3: was '/reports/get.php?id=…' → 'report/get.php?id=…'
    ════════════════════════════════════════════ */
 function openDetail(ticketId) {
     fetch(API + '/report/get.php?id=' + ticketId)   /* FIX: 'report' not 'reports' */
@@ -544,7 +516,6 @@ function closeModal(e) {
 
 /* ════════════════════════════════════════════
    LOGOUT
-   FIX 4: Redirects to 'index.html' — 'login.html' does not exist
    ════════════════════════════════════════════ */
 function doAdminLogout() {
     if (!confirm('Sign out of the admin panel?')) return;

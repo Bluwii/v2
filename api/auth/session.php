@@ -1,6 +1,5 @@
 <?php
 /* ════════════════════════════════════════
-   api/auth/session.php
    GET — returns the current session user
    Called by index.html and admin.html on load
    ════════════════════════════════════════ */
