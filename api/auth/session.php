@@ -1,7 +1,6 @@
 <?php
 /* ════════════════════════════════════════
    GET — returns the current session user
-   Called by index.html and admin.html on load
    ════════════════════════════════════════ */
 require_once __DIR__ . '/../config/helpers.php';
 

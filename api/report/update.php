@@ -16,7 +16,7 @@ $ticketId = trim($b['ticket_id'] ?? '');
 $status   = trim($b['status']    ?? '');
 
 if (!$ticketId || !$status)                            json_err('ticket_id and status are required.');
-if (!in_array($status, ['pending','progress','resolved'], true)) json_err('Invalid status.');
+if (!in_array($status, ['pending', 'progress', 'resolved'], true)) json_err('Invalid status.');
 
 $db = getDB();
 

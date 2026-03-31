@@ -4,8 +4,8 @@
  */
 
 /* ── STATE ── */
-let currentUser   = null;
-let reports       = [];
+let currentUser = null;
+let reports = [];
 let selectedChips = [];
 
 /* ── API BASE ──*/
@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
    ──────────────────────────────────────────── */
 function bootSession() {
     let auth = null;
-    try { auth = JSON.parse(sessionStorage.getItem('bc_auth')); } catch(e) {}
+    try { auth = JSON.parse(sessionStorage.getItem('bc_auth')); } catch (e) { }
 
     if (!auth || auth.role !== 'user') {
         /* No session or admin role → stay on landing */
@@ -53,9 +53,9 @@ function bootSession() {
    applyUserToUI
    ──────────────────────────────────────────── */
 function applyUserToUI() {
-    safeSet('greet-name',  currentUser.name);
+    safeSet('greet-name', currentUser.name);
     safeSet('user-avatar', currentUser.initials);
-    safeVal('f-name',      currentUser.name);
+    safeVal('f-name', currentUser.name);
 }
 
 function safeSet(id, val) {
@@ -86,9 +86,9 @@ function showPage(id, authTab) {
 function switchAuth(tab) {
     document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('on'));
     document.querySelectorAll('.aform').forEach(f => f.classList.remove('on'));
-    const tabEl  = document.getElementById('tab-' + tab);
+    const tabEl = document.getElementById('tab-' + tab);
     const formEl = document.getElementById('form-' + tab);
-    if (tabEl)  tabEl.classList.add('on');
+    if (tabEl) tabEl.classList.add('on');
     if (formEl) formEl.classList.add('on');
 }
 
@@ -100,7 +100,7 @@ function switchAuth(tab) {
    ════════════════════════════════════════════ */
 function doLogin() {
     const email = document.getElementById('login-email').value.trim();
-    const pass  = document.getElementById('login-pass').value;
+    const pass = document.getElementById('login-pass').value;
 
     if (!email || !pass) { showToast('Please fill in all fields', 'error'); return; }
 
@@ -108,53 +108,53 @@ function doLogin() {
     if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
 
     fetch(API + '/auth/login.php', {
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ email, password: pass })
+        body: JSON.stringify({ email, password: pass })
     })
-    .then(r => r.json())
-    .then(data => {
-        if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+        .then(r => r.json())
+        .then(data => {
+            if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
 
-        if (!data.success) {
-            showToast(data.message || 'Incorrect email or password', 'error');
-            return;
-        }
+            if (!data.success) {
+                showToast(data.message || 'Incorrect email or password', 'error');
+                return;
+            }
 
-        /* ── Admin → redirect to admin panel ── */
-        if (data.user.role === 'admin') {
-            const auth = {
-                role:     'admin',
-                id:       data.user.id,
-                name:     data.user.name,
-                email:    data.user.email,
+            /* ── Admin → redirect to admin panel ── */
+            if (data.user.role === 'admin') {
+                const auth = {
+                    role: 'admin',
+                    id: data.user.id,
+                    name: data.user.name,
+                    email: data.user.email,
+                    initials: data.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+                };
+                sessionStorage.setItem('bc_auth', JSON.stringify(auth));
+                window.location.href = 'admin.html';
+                return;
+            }
+
+            /* ── Resident → open dashboard ── */
+            currentUser = {
+                role: 'user',
+                id: data.user.id,
+                name: data.user.name,
+                email: data.user.email,
                 initials: data.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
             };
-            sessionStorage.setItem('bc_auth', JSON.stringify(auth));
-            window.location.href = 'admin.html';
-            return;
-        }
-
-        /* ── Resident → open dashboard ── */
-        currentUser = {
-            role:     'user',
-            id:       data.user.id,
-            name:     data.user.name,
-            email:    data.user.email,
-            initials: data.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
-        };
-        sessionStorage.setItem('bc_auth', JSON.stringify(currentUser));
-        applyUserToUI();
-        fetchReports().then(() => {
-            showPage('app');
-            switchTab('home');
-            showToast('Welcome, ' + currentUser.name.split(' ')[0] + '!', 'success');
+            sessionStorage.setItem('bc_auth', JSON.stringify(currentUser));
+            applyUserToUI();
+            fetchReports().then(() => {
+                showPage('app');
+                switchTab('home');
+                showToast('Welcome, ' + currentUser.name.split(' ')[0] + '!', 'success');
+            });
+        })
+        .catch(() => {
+            if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+            showToast('Could not connect to server. Is XAMPP running?', 'error');
         });
-    })
-    .catch(() => {
-        if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
-        showToast('Could not connect to server. Is XAMPP running?', 'error');
-    });
 }
 
 
@@ -166,7 +166,7 @@ function doRegister() {
     const lname = document.getElementById('reg-lname').value.trim();
     const email = document.getElementById('reg-email').value.trim();
     const phone = document.getElementById('reg-phone').value.trim();
-    const pass  = document.getElementById('reg-pass').value;
+    const pass = document.getElementById('reg-pass').value;
 
     if (!fname || !lname || !email || !phone || !pass) {
         showToast('Please complete all fields', 'error'); return;
@@ -179,37 +179,37 @@ function doRegister() {
     if (btn) { btn.disabled = true; btn.textContent = 'Creating account…'; }
 
     fetch(API + '/auth/register.php', {
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ first_name: fname, last_name: lname, email, phone, password: pass })
+        body: JSON.stringify({ first_name: fname, last_name: lname, email, phone, password: pass })
     })
-    .then(r => r.json())
-    .then(data => {
-        if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
+        .then(r => r.json())
+        .then(data => {
+            if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
 
-        if (!data.success) {
-            showToast(data.message || 'Registration failed', 'error'); return;
-        }
+            if (!data.success) {
+                showToast(data.message || 'Registration failed', 'error'); return;
+            }
 
-        currentUser = {
-            role:     'user',
-            id:       data.user.id,
-            name:     fname + ' ' + lname,
-            email,
-            initials: (fname[0] + lname[0]).toUpperCase()
-        };
-        sessionStorage.setItem('bc_auth', JSON.stringify(currentUser));
-        applyUserToUI();
-        fetchReports().then(() => {
-            showPage('app');
-            switchTab('home');
-            showToast('Welcome, ' + fname + '! Account created.', 'success');
+            currentUser = {
+                role: 'user',
+                id: data.user.id,
+                name: fname + ' ' + lname,
+                email,
+                initials: (fname[0] + lname[0]).toUpperCase()
+            };
+            sessionStorage.setItem('bc_auth', JSON.stringify(currentUser));
+            applyUserToUI();
+            fetchReports().then(() => {
+                showPage('app');
+                switchTab('home');
+                showToast('Welcome, ' + fname + '! Account created.', 'success');
+            });
+        })
+        .catch(() => {
+            if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
+            showToast('Could not connect to server. Is XAMPP running?', 'error');
         });
-    })
-    .catch(() => {
-        if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
-        showToast('Could not connect to server. Is XAMPP running?', 'error');
-    });
 }
 
 
@@ -222,7 +222,7 @@ function doLogout() {
         .finally(() => {
             sessionStorage.removeItem('bc_auth');
             currentUser = null;
-            reports     = [];
+            reports = [];
             /* FIX: was 'login.html' which doesn't exist */
             window.location.href = 'index.html';
         });
@@ -240,7 +240,7 @@ function switchTab(tab) {
     if (tabEl) tabEl.classList.add('active');
     if (navEl) navEl.classList.add('on');
     if (tab === 'updates') renderUpdates();
-    if (tab === 'home')    renderHomeReports();
+    if (tab === 'home') renderHomeReports();
 }
 
 
@@ -270,26 +270,26 @@ function fetchReports() {
 function toggleChip(el, label) {
     const idx = selectedChips.indexOf(label);
     if (idx === -1) { selectedChips.push(label); el.classList.add('selected'); }
-    else            { selectedChips.splice(idx, 1); el.classList.remove('selected'); }
+    else { selectedChips.splice(idx, 1); el.classList.remove('selected'); }
     refreshSelectionBar();
 }
 
 function refreshSelectionBar() {
-    const bar   = document.getElementById('selection-bar');
+    const bar = document.getElementById('selection-bar');
     const count = document.getElementById('selection-count');
-    const tags  = document.getElementById('selection-tags');
+    const tags = document.getElementById('selection-tags');
     if (selectedChips.length === 0) { bar.style.display = 'none'; return; }
     bar.style.display = 'flex';
     count.textContent = selectedChips.length + ' selected';
-    tags.innerHTML    = selectedChips.map(s => `<span class="sel-tag">${s}</span>`).join('');
+    tags.innerHTML = selectedChips.map(s => `<span class="sel-tag">${s}</span>`).join('');
 }
 
 function proceedToForm() {
     if (!selectedChips.length) { showToast('Please select at least one category', 'error'); return; }
     document.getElementById('form-cat-label').innerHTML =
         selectedChips.map(s => `<span class="form-cat-badge-item">${s}</span>`).join('');
-    document.getElementById('cat-view').style.display     = 'none';
-    document.getElementById('form-view').style.display    = 'block';
+    document.getElementById('cat-view').style.display = 'none';
+    document.getElementById('form-view').style.display = 'block';
     document.getElementById('success-view').classList.remove('show');
     document.getElementById('success-view').style.display = 'none';
     const now = new Date();
@@ -299,8 +299,8 @@ function proceedToForm() {
 }
 
 function showCatView() {
-    document.getElementById('cat-view').style.display     = 'block';
-    document.getElementById('form-view').style.display    = 'none';
+    document.getElementById('cat-view').style.display = 'block';
+    document.getElementById('form-view').style.display = 'none';
     document.getElementById('success-view').classList.remove('show');
     document.getElementById('success-view').style.display = 'none';
     resetForm();
@@ -325,12 +325,12 @@ function resetForm() {
    SUBMIT REPORT
    ════════════════════════════════════════════ */
 function submitReport() {
-    const loc  = document.getElementById('f-location').value.trim();
+    const loc = document.getElementById('f-location').value.trim();
     const desc = document.getElementById('f-desc').value.trim();
-    const dt   = document.getElementById('f-datetime').value;
+    const dt = document.getElementById('f-datetime').value;
 
-    if (!loc)             { showToast('Please enter the location', 'error'); return; }
-    if (!desc)            { showToast('Please describe the issue', 'error'); return; }
+    if (!loc) { showToast('Please enter the location', 'error'); return; }
+    if (!desc) { showToast('Please describe the issue', 'error'); return; }
     if (desc.length < 20) { showToast('Description too short (min 20 chars)', 'error'); return; }
 
     const btn = document.getElementById('submit-btn');
@@ -339,34 +339,34 @@ function submitReport() {
     const catLabel = selectedChips.join(', ');
 
     fetch(API + '/report/create.php', {  /* FIX: 'report' not 'reports' */
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({
-            category:          catLabel,
-            title:             catLabel.split(',')[0].trim() + ' — ' + loc.split(',')[0].trim(),
-            description:       desc,
-            location:          loc,
+        body: JSON.stringify({
+            category: catLabel,
+            title: catLabel.split(',')[0].trim() + ' — ' + loc.split(',')[0].trim(),
+            description: desc,
+            location: loc,
             incident_datetime: dt || null
         })
     })
-    .then(r => r.json())
-    .then(data => {
-        if (btn) { btn.innerHTML = 'Submit Report'; btn.disabled = false; }
+        .then(r => r.json())
+        .then(data => {
+            if (btn) { btn.innerHTML = 'Submit Report'; btn.disabled = false; }
 
-        if (!data.success) { showToast(data.message || 'Submission failed', 'error'); return; }
+            if (!data.success) { showToast(data.message || 'Submission failed', 'error'); return; }
 
-        safeSet('ticket-id', data.report.id);
-        document.getElementById('form-view').style.display    = 'none';
-        document.getElementById('success-view').style.display = 'block';
-        document.getElementById('success-view').classList.add('show');
+            safeSet('ticket-id', data.report.id);
+            document.getElementById('form-view').style.display = 'none';
+            document.getElementById('success-view').style.display = 'block';
+            document.getElementById('success-view').classList.add('show');
 
-        fetchReports();
-        showToast('Report submitted successfully!', 'success');
-    })
-    .catch(() => {
-        if (btn) { btn.innerHTML = 'Submit Report'; btn.disabled = false; }
-        showToast('Could not connect to server. Is XAMPP running?', 'error');
-    });
+            fetchReports();
+            showToast('Report submitted successfully!', 'success');
+        })
+        .catch(() => {
+            if (btn) { btn.innerHTML = 'Submit Report'; btn.disabled = false; }
+            showToast('Could not connect to server. Is XAMPP running?', 'error');
+        });
 }
 
 
@@ -392,11 +392,11 @@ function handleImageUpload(e) {
 function removeImage(e) {
     if (e) e.stopPropagation();
     const preview = document.getElementById('img-preview');
-    const input   = document.getElementById('file-input');
-    const area    = document.getElementById('upload-area');
+    const input = document.getElementById('file-input');
+    const area = document.getElementById('upload-area');
     if (preview) preview.src = '';
-    if (area)    area.classList.remove('has-img');
-    if (input)   input.value = '';
+    if (area) area.classList.remove('has-img');
+    if (input) input.value = '';
 }
 function updateCharCount(el) {
     safeSet('char-count', el.value.length + ' / 500');
@@ -433,7 +433,7 @@ function renderHomeReports() {
    RENDER: MY REPORTS ACCORDION
    ════════════════════════════════════════════ */
 function renderUpdates(filter = 'all') {
-    const el   = document.getElementById('updates-list');
+    const el = document.getElementById('updates-list');
     if (!el) return;
     const list = filter === 'all' ? reports : reports.filter(r => r.status === filter);
 
@@ -445,7 +445,7 @@ function renderUpdates(filter = 'all') {
     el.innerHTML = list.map(r => {
         const lbl = { pending: 'Pending', progress: 'In Progress', resolved: 'Resolved' }[r.status];
         const cls = { pending: 'status-pending', progress: 'status-progress', resolved: 'status-resolved' }[r.status];
-        const tl  = r.timeline.map(t => `
+        const tl = r.timeline.map(t => `
             <div class="tl-item">
                 <div class="tl-dot ${t.done ? 'done' : ''} ${t.active ? 'active' : ''}"></div>
                 <div class="tl-label">${t.label}</div>
@@ -499,16 +499,16 @@ function filterReports(filter, btn) {
    STATS
    ════════════════════════════════════════════ */
 function updateStats() {
-    const total    = reports.length;
-    const pending  = reports.filter(r => r.status === 'pending').length;
+    const total = reports.length;
+    const pending = reports.filter(r => r.status === 'pending').length;
     const resolved = reports.filter(r => r.status === 'resolved').length;
-    const rate     = total ? Math.round((resolved / total) * 100) : 0;
+    const rate = total ? Math.round((resolved / total) * 100) : 0;
 
-    safeSet('stat-total',    total);
-    safeSet('stat-pending',  pending);
+    safeSet('stat-total', total);
+    safeSet('stat-pending', pending);
     safeSet('stat-resolved', resolved);
-    safeSet('count-all',     total);
-    safeSet('stat-rate',     rate + '%');
+    safeSet('count-all', total);
+    safeSet('stat-rate', rate + '%');
 
     const bar = document.getElementById('stat-bar');
     if (bar) bar.style.width = rate + '%';
@@ -522,7 +522,7 @@ function showToast(msg, type = '') {
     const t = document.getElementById('toast');
     if (!t) return;
     t.textContent = msg;
-    t.className   = 'toast show ' + type;
+    t.className = 'toast show ' + type;
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
@@ -538,10 +538,10 @@ function openAccount() {
     document.body.style.overflow = 'hidden';
 
     if (currentUser) {
-        safeSet('acct-name',       currentUser.name);
+        safeSet('acct-name', currentUser.name);
         safeSet('acct-avatar-img', currentUser.initials);
-        safeVal('pi-name',         currentUser.name);
-        safeVal('pi-email',        currentUser.email || '');
+        safeVal('pi-name', currentUser.name);
+        safeVal('pi-email', currentUser.email || '');
     }
 
     const joinedEl = document.getElementById('acct-joined');
@@ -574,18 +574,18 @@ function closeModal(name, e) {
 }
 
 function savePersonalInfo() {
-    const name  = (document.getElementById('pi-name')  || {}).value || '';
+    const name = (document.getElementById('pi-name') || {}).value || '';
     const email = (document.getElementById('pi-email') || {}).value || '';
     const phone = (document.getElementById('pi-phone') || {}).value || '';
 
     if (name && currentUser) {
-        currentUser.name     = name;
-        currentUser.email    = email;
-        currentUser.phone    = phone;
+        currentUser.name = name;
+        currentUser.email = email;
+        currentUser.phone = phone;
         currentUser.initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
         sessionStorage.setItem('bc_auth', JSON.stringify(currentUser));
         applyUserToUI();
-        safeSet('acct-name',       currentUser.name);
+        safeSet('acct-name', currentUser.name);
         safeSet('acct-avatar-img', currentUser.initials);
     }
     closeModal('personal');

@@ -46,7 +46,7 @@ if ($me['role'] === 'admin') {
     $stmt->execute([$me['id']]);
 }
 
-$reports = array_map(function($row) use ($db) {
+$reports = array_map(function ($row) use ($db) {
     $row['timeline'] = fetchTimeline($db, $row['id']);
     return fmt($row);
 }, $stmt->fetchAll());
@@ -54,7 +54,8 @@ $reports = array_map(function($row) use ($db) {
 json_ok(['reports' => $reports]);
 
 /* ── Helpers ── */
-function fetchTimeline(PDO $db, int $rid): array {
+function fetchTimeline(PDO $db, int $rid): array
+{
     $s = $db->prepare(
         'SELECT label, event_time, is_done, is_active
          FROM report_timeline WHERE report_id = ? ORDER BY step_order ASC'
@@ -68,7 +69,8 @@ function fetchTimeline(PDO $db, int $rid): array {
     ], $s->fetchAll());
 }
 
-function fmt(array $r): array {
+function fmt(array $r): array
+{
     return [
         'id'       => $r['ticket_id'],
         'cat'      => $r['category'],

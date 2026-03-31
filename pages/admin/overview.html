@@ -1,0 +1,56 @@
+<!-- Admin Overview section — injected as #section-overview -->
+<div class="admin-section active" id="section-overview">
+    <div class="page-header">
+        <h2>Dashboard Overview</h2>
+        <p>Live summary of all community complaint reports.</p>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stats-grid">
+        <div class="stat-card sc-teal">
+            <div class="sc-label">Total Reports</div>
+            <div class="sc-number" id="ov-total">—</div>
+            <div class="sc-sub">All submissions</div>
+        </div>
+        <div class="stat-card sc-amber">
+            <div class="sc-label">Pending</div>
+            <div class="sc-number" id="ov-pending">—</div>
+            <div class="sc-sub">Awaiting action</div>
+        </div>
+        <div class="stat-card sc-blue">
+            <div class="sc-label">In Progress</div>
+            <div class="sc-number" id="ov-progress">—</div>
+            <div class="sc-sub">Being addressed</div>
+        </div>
+        <div class="stat-card sc-teal">
+            <div class="sc-label">Resolved</div>
+            <div class="sc-number" id="ov-resolved" style="color:var(--accent)">—</div>
+            <div class="sc-sub">Successfully closed</div>
+        </div>
+    </div>
+
+    <!-- Recent reports mini-table -->
+    <div class="page-header" style="margin-bottom:14px">
+        <h2>Recent Reports</h2>
+        <p>
+            Latest 5 submissions —
+            <button class="btn btn-ghost btn-sm" onclick="showSection('reports')" style="display:inline-flex">View
+                All</button>
+        </p>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="overview-tbody"></tbody>
+        </table>
+    </div>
+</div>
