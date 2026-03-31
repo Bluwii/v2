@@ -9,7 +9,6 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
     rel="stylesheet">
-  <!-- Admin stylesheet (separated from inline) -->
   <link rel="stylesheet" href="styles/admin.css">
 </head>
 
@@ -17,13 +16,13 @@
 
   <div class="grid-bg"></div>
 
-  <!-- Session-check loader — shown until JS verifies the admin session -->
+  <!-- Session-check loader -->
   <div id="session-loader">
     <div class="spin-ring"></div>
     <p>Verifying session…</p>
   </div>
 
-  <!-- ════ ADMIN SHELL (hidden until session verified) ════ -->
+  <!-- ════ ADMIN SHELL ════ -->
   <div id="admin-shell">
 
     <!-- ── Sidebar ── -->
@@ -36,15 +35,15 @@
       <nav class="sidebar-nav">
         <div class="nav-label">Main</div>
         <button class="nav-item active" id="snav-overview" onclick="showSection('overview')">
-          <div class="nav-icon">&#9632;</div> Overview
+          <div></div> Overview
         </button>
         <button class="nav-item" id="snav-reports" onclick="showSection('reports')">
-          <div class="nav-icon">&#9776;</div> All Reports
+          <div></div> All Reports
         </button>
 
         <div class="nav-label">Account</div>
         <button class="nav-item" onclick="doAdminLogout()">
-          <div class="nav-icon">&#8594;</div> Sign Out
+          <div></div> Sign Out
         </button>
       </nav>
 
@@ -73,55 +72,123 @@
         </div>
       </div>
 
-      <!-- Content — partials injected here -->
       <div class="admin-content">
-        <div id="slot-overview"></div>
-        <div id="slot-reports"></div>
-      </div>
 
+        <!-- ══════════════════════════════
+           SECTION: OVERVIEW
+           ══════════════════════════════ -->
+        <div class="admin-section active" id="section-overview">
+          <div class="page-header">
+            <h2>Dashboard Overview</h2>
+            <p>Live summary of all community complaint reports.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card sc-teal">
+              <div class="sc-label">Total Reports</div>
+              <div class="sc-number" id="ov-total">—</div>
+              <div class="sc-sub">All submissions</div>
+            </div>
+            <div class="stat-card sc-amber">
+              <div class="sc-label">Pending</div>
+              <div class="sc-number" id="ov-pending">—</div>
+              <div class="sc-sub">Awaiting action</div>
+            </div>
+            <div class="stat-card sc-blue">
+              <div class="sc-label">In Progress</div>
+              <div class="sc-number" id="ov-progress">—</div>
+              <div class="sc-sub">Being addressed</div>
+            </div>
+            <div class="stat-card sc-teal">
+              <div class="sc-label">Resolved</div>
+              <div class="sc-number" id="ov-resolved" style="color:var(--accent)">—</div>
+              <div class="sc-sub">Successfully closed</div>
+            </div>
+          </div>
+
+          <div class="page-header" style="margin-bottom:14px">
+            <h2>Recent Reports</h2>
+            <p>Latest 5 submissions —
+              <button class="btn btn-ghost btn-sm" onclick="showSection('reports')" style="display:inline-flex">View
+                All</button>
+            </p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="overview-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════
+           SECTION: ALL REPORTS
+           ══════════════════════════════ -->
+        <div class="admin-section" id="section-reports">
+          <div class="page-header">
+            <h2>All Reports</h2>
+            <p>View, filter, and update the status of every filed complaint.</p>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="filter-tabs">
+              <button class="ftab on" onclick="filterTable('all',this)">All</button>
+              <button class="ftab" onclick="filterTable('pending',this)">Pending</button>
+              <button class="ftab" onclick="filterTable('progress',this)">In Progress</button>
+              <button class="ftab" onclick="filterTable('resolved',this)">Resolved</button>
+            </div>
+            <div class="search-wrap">
+              <span class="search-icon">&#128269;</span>
+              <input type="text" id="search-input" placeholder="Search reports…" oninput="renderReportsTable()">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Date Filed</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /.admin-content -->
+    </div><!-- /.admin-main -->
+  </div><!-- /#admin-shell -->
+
+  <!-- ══════════════════════════════
+     DETAIL MODAL
+     ══════════════════════════════ -->
+  <div id="detail-modal" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Report Details</h3>
+        <button class="modal-close" onclick="closeModal()">&#10005;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
-  <!-- Detail modal — injected separately so it sits above everything -->
-  <div id="slot-detail-modal"></div>
-
   <div class="toast" id="toast"></div>
 
-  <script>
-    /* ── Partial loader (mirrors index.html pattern) ── */
-    function loadPartial(url, slotId) {
-      return fetch(url)
-        .then(function (res) {
-          if (!res.ok) throw new Error('Cannot load ' + url + ' (' + res.status + ')');
-          return res.text();
-        })
-        .then(function (html) {
-          document.getElementById(slotId).innerHTML = html;
-        });
-    }
-
-    Promise.all([
-      loadPartial('pages/admin/overview.html', 'slot-overview'),
-      loadPartial('pages/admin/reports.html', 'slot-reports'),
-      loadPartial('pages/admin/detail-modal.html', 'slot-detail-modal'),
-    ])
-      .then(function () {
-        /* Load admin logic after DOM is ready */
-        var s = document.createElement('script');
-        s.src = 'javascript/admin.js';
-        s.defer = true;
-        document.body.appendChild(s);
-      })
-      .catch(function (err) {
-        console.error('Admin partial load error:', err);
-        document.getElementById('session-loader').innerHTML =
-          '<p style="color:#FF5C3A;padding:32px;text-align:center;font-family:sans-serif;line-height:1.8">' +
-          '<strong>Setup required</strong><br>' +
-          'Partials failed to load — serve from a local server (XAMPP / Live Server).<br>' +
-          '<code>npx serve .</code>' +
-          '</p>';
-      });
-  </script>
+  <script src="javascript/admin.js" defer></script>
 
 </body>
 
