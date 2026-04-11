@@ -4,6 +4,7 @@
    GET            → all reports for current user
    GET ?id=BRG-…  → single report with timeline
    Admin sees ALL reports.
+   Now includes image_path in response.
    ════════════════════════════════════════ */
 require_once __DIR__ . '/../config/helpers.php';
 require_once __DIR__ . '/../config/db.php';
@@ -64,8 +65,8 @@ function fetchTimeline(PDO $db, int $rid): array
     return array_map(fn($t) => [
         'label'  => $t['label'],
         'time'   => $t['event_time'] ?? 'Awaiting...',
-        'done'   => (bool)$t['is_done'],
-        'active' => (bool)$t['is_active'],
+        'done'   => (bool) $t['is_done'],
+        'active' => (bool) $t['is_active'],
     ], $s->fetchAll());
 }
 
@@ -74,7 +75,7 @@ function fmt(array $r): array
     return [
         'id'       => $r['ticket_id'],
         'cat'      => $r['category'],
-        'catColor' => '#00D2AA',
+        'catColor' => '#2554A0',
         'title'    => $r['title'],
         'desc'     => $r['description'],
         'location' => $r['location'],
@@ -82,5 +83,6 @@ function fmt(array $r): array
         'date'     => date('M j, Y', strtotime($r['created_at'])),
         'status'   => $r['status'],
         'timeline' => $r['timeline'] ?? [],
+        'image'    => !empty($r['image_path']) ? $r['image_path'] : null,
     ];
 }

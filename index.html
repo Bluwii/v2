@@ -1,53 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BarangayConnect — Barangay Mangga</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Mulish:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/style.css">
 </head>
-
 <body>
 
-  <div class="grid-bg"></div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-
-  <!-- Landing page -->
+  <!-- Landing page (injected) -->
   <div id="slot-landing"></div>
 
   <!-- Auth shell -->
   <div id="auth" class="page">
     <div class="auth-card">
       <div class="auth-head">
+   
+        <img src="assets/banner.png" class="logo-img" alt="Logo">
+
         <span>Barangay<em>Connect</em></span>
       </div>
       <div class="auth-tabs">
-        <button class="auth-tab on" id="tab-login" onclick="switchAuth('login')">Log In</button>
-        <button class="auth-tab" id="tab-register" onclick="switchAuth('register')">Register</button>
+        <button class="auth-tab on"  id="tab-login"    onclick="switchAuth('login')">Log In</button>
+        <button class="auth-tab"     id="tab-register" onclick="switchAuth('register')">Register</button>
       </div>
       <div id="slot-login"></div>
       <div id="slot-register"></div>
     </div>
   </div>
 
-  <!-- App shell -->
+  <!-- App shell (logged in) -->
   <div id="app">
     <header class="app-topnav">
       <div class="topnav-left">
         <div class="logo">
+        <img src="assets/banner.png" class="logo-img" alt="Logo">
           <span>Barangay<em>Connect</em></span>
         </div>
       </div>
       <nav class="topnav-tabs">
-        <button class="tnav-btn on" id="nav-home" onclick="switchTab('home')">Home</button>
-        <button class="tnav-btn" id="nav-services" onclick="switchTab('services')">File Complaint</button>
-        <button class="tnav-btn" id="nav-updates" onclick="switchTab('updates')">My Reports</button>
+        <button class="tnav-btn on"  id="nav-home"      onclick="switchTab('home')">Home</button>
+        <button class="tnav-btn"     id="nav-services"  onclick="switchTab('services')">File Complaint</button>
+        <button class="tnav-btn"     id="nav-updates"   onclick="switchTab('updates')">My Reports</button>
         <button class="tnav-btn emer" id="nav-emergency" onclick="switchTab('emergency')">Emergency</button>
       </nav>
       <div class="topnav-right">
@@ -74,47 +70,46 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* Partial loader */
     function loadPartial(url, slotId) {
       return fetch(url)
-        .then(function (res) {
+        .then(function(res) {
           if (!res.ok) throw new Error('Cannot load ' + url + ' (' + res.status + ')');
           return res.text();
         })
-        .then(function (html) {
+        .then(function(html) {
           document.getElementById(slotId).innerHTML = html;
         });
     }
 
     Promise.all([
-      loadPartial('pages/landing.html', 'slot-landing'),
-      loadPartial('pages/login.html', 'slot-login'),
-      loadPartial('pages/register.html', 'slot-register'),
+      loadPartial('pages/landing.html',   'slot-landing'),
+      loadPartial('pages/login.html',     'slot-login'),
+      loadPartial('pages/register.html',  'slot-register'),
       loadPartial('pages/dashboard.html', 'slot-dashboard'),
       loadPartial('pages/complaint.html', 'slot-complaint'),
-      loadPartial('pages/reports.html', 'slot-reports'),
+      loadPartial('pages/reports.html',   'slot-reports'),
       loadPartial('pages/emergency.html', 'slot-emergency'),
-      loadPartial('pages/account.html', 'slot-account'),
+      loadPartial('pages/account.html',   'slot-account'),
     ])
-      .then(function () {
-        var s = document.createElement('script');
-        s.src = 'javascript/app.js';
-        s.defer = true;
-        document.body.appendChild(s);
-      })
-      .catch(function (err) {
-        console.error('Partial load error:', err);
-        document.body.innerHTML +=
-          '<div style="color:#ff5c3a;padding:40px 48px;font-family:sans-serif;line-height:1.7">' +
-          '<strong>Setup required</strong><br>' +
-          'The page partials failed to load because browsers block <code>fetch()</code> on <code>file://</code> URLs.<br><br>' +
-          'Please serve the project from a local web server:<br>' +
-          '<code style="background:#142238;padding:4px 10px;border-radius:6px;display:inline-block;margin-top:6px">' +
-          'npx serve .</code>&nbsp; or use <strong>VS Code Live Server</strong>.' +
-          '</div>';
-      });
+    .then(function() {
+      var s   = document.createElement('script');
+      s.src   = 'javascript/app.js';
+      s.defer = true;
+      document.body.appendChild(s);
+    })
+    .catch(function(err) {
+      console.error('Partial load error:', err);
+      document.body.innerHTML +=
+        '<div style="color:#C0182A;padding:40px 48px;font-family:sans-serif;line-height:1.7;background:#FFF0F2;margin:20px;border-radius:12px;border:1px solid #F5B8C0">' +
+        '<strong>⚠ Setup Required</strong><br><br>' +
+        'The page failed to load because you opened it directly as a file.<br><br>' +
+        '<strong>Fix:</strong> Access it through XAMPP instead:<br>' +
+        '<code style="background:#1A3A6B;color:#fff;padding:6px 14px;border-radius:6px;display:inline-block;margin-top:8px">' +
+        'http://localhost/BarangayConnect/</code>' +
+        '<br><br>Make sure both <strong>Apache</strong> and <strong>MySQL</strong> are running in XAMPP Control Panel.' +
+        '</div>';
+    });
   </script>
 
 </body>
-
 </html>

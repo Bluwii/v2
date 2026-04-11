@@ -1,22 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin — BarangayConnect</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Mulish:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/admin.css">
 </head>
-
 <body>
 
-  <div class="grid-bg"></div>
-
-  <!-- Session-check loader -->
+  <!-- ── Session-check loader ── -->
   <div id="session-loader">
     <div class="spin-ring"></div>
     <p>Verifying session…</p>
@@ -27,23 +21,30 @@
 
     <!-- ── Sidebar ── -->
     <aside class="admin-sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-name">Barangay<em>Connect</em></div>
-        <div class="brand-sub">Admin Panel</div>
+
+      <!-- Logo area — add your image here -->
+      <div class="sidebar-logo-area">
+        <div class="sidebar-logo-img">
+          <img src="assets/banner.png" alt="Barangay Mangga Official Seal" style="height:38px;width:auto;margin-left: 10px;">
+        </div>
+        <div class="sidebar-brand">
+          <div class="brand-name">Barangay<em>Connect</em></div>
+          <div class="brand-sub">Admin Panel</div>
+        </div>
       </div>
 
       <nav class="sidebar-nav">
         <div class="nav-label">Main</div>
         <button class="nav-item active" id="snav-overview" onclick="showSection('overview')">
-          <div></div> Overview
+          Overview
         </button>
         <button class="nav-item" id="snav-reports" onclick="showSection('reports')">
-          <div></div> All Reports
+          All Reports
         </button>
 
         <div class="nav-label">Account</div>
         <button class="nav-item" onclick="doAdminLogout()">
-          <div></div> Sign Out
+          Sign Out
         </button>
       </nav>
 
@@ -61,22 +62,27 @@
     <!-- ── Main area ── -->
     <div class="admin-main">
 
+      <!-- Government banner -->
+      <div class="gov-banner">
+        <span>&#127477;&#127469; Republic of the Philippines</span>
+        <span class="sep">·</span>
+        <span>Barangay Mangga — Admin Portal</span>
+      </div>
+
       <!-- Top bar -->
       <div class="admin-topbar">
         <div>
           <div class="topbar-title" id="topbar-title">Overview</div>
-          <div class="topbar-sub">Barangay Mangga · Management Dashboard</div>
+          <div class="topbar-sub">Barangay Mangga &nbsp;·&nbsp; Management Dashboard</div>
         </div>
         <div class="topbar-right">
-          <button class="btn btn-ghost btn-sm" onclick="refreshData()">Refresh</button>
+          <button class="btn btn-ghost btn-sm" onclick="refreshData()">&#8635; Refresh</button>
         </div>
       </div>
 
       <div class="admin-content">
 
-        <!-- ══════════════════════════════
-           SECTION: OVERVIEW
-           ══════════════════════════════ -->
+        <!-- SECTION: OVERVIEW -->
         <div class="admin-section active" id="section-overview">
           <div class="page-header">
             <h2>Dashboard Overview</h2>
@@ -101,7 +107,7 @@
             </div>
             <div class="stat-card sc-teal">
               <div class="sc-label">Resolved</div>
-              <div class="sc-number" id="ov-resolved" style="color:var(--accent)">—</div>
+              <div class="sc-number" id="ov-resolved">—</div>
               <div class="sc-sub">Successfully closed</div>
             </div>
           </div>
@@ -109,20 +115,15 @@
           <div class="page-header" style="margin-bottom:14px">
             <h2>Recent Reports</h2>
             <p>Latest 5 submissions —
-              <button class="btn btn-ghost btn-sm" onclick="showSection('reports')" style="display:inline-flex">View
-                All</button>
+              <button class="btn btn-ghost btn-sm" onclick="showSection('reports')" style="display:inline-flex">View All</button>
             </p>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Ticket ID</th>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Action</th>
+                  <th>Ticket ID</th><th>Title</th><th>Category</th>
+                  <th>Date</th><th>Status</th><th>Action</th>
                 </tr>
               </thead>
               <tbody id="overview-tbody"></tbody>
@@ -130,9 +131,7 @@
           </div>
         </div>
 
-        <!-- ══════════════════════════════
-           SECTION: ALL REPORTS
-           ══════════════════════════════ -->
+        <!-- SECTION: ALL REPORTS -->
         <div class="admin-section" id="section-reports">
           <div class="page-header">
             <h2>All Reports</h2>
@@ -156,12 +155,8 @@
             <table>
               <thead>
                 <tr>
-                  <th>Ticket ID</th>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Date Filed</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>Ticket ID</th><th>Title</th><th>Category</th>
+                  <th>Date Filed</th><th>Status</th><th>Actions</th>
                 </tr>
               </thead>
               <tbody id="reports-tbody"></tbody>
@@ -173,23 +168,19 @@
     </div><!-- /.admin-main -->
   </div><!-- /#admin-shell -->
 
-  <!-- ══════════════════════════════
-     DETAIL MODAL
-     ══════════════════════════════ -->
+  <!-- DETAIL MODAL -->
   <div id="detail-modal" class="modal-overlay" onclick="closeModal(event)">
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="modal-title">Report Details</h3>
-        <button class="modal-close" onclick="closeModal()">&#10005;</button>
+        <button class="modal-close" onclick="document.getElementById('detail-modal').classList.remove('open')">&#10005;</button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
-
   <script src="javascript/admin.js" defer></script>
 
 </body>
-
 </html>
