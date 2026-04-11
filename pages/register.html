@@ -21,7 +21,21 @@
 
   <div class="field">
     <label>Contact Number</label>
-    <input type="tel" id="reg-phone" placeholder="09XX-XXX-XXXX">
+    <input
+      type="tel"
+      id="reg-phone"
+      placeholder="09XXXXXXXXX"
+      maxlength="11"
+      inputmode="numeric"
+      autocomplete="tel"
+      oninput="enforcePhoneInput(this)"
+      onkeydown="blockNonDigitKeys(event)"
+      onpaste="handlePhonePaste(event)"
+    >
+    <div id="phone-hint" style="font-size:.72rem; color:var(--faint); margin-top:4px;">
+      Numbers only · Must be exactly 11 digits starting with 09
+    </div>
+    <div id="phone-error" style="font-size:.72rem; color:var(--red); margin-top:4px; display:none;"></div>
   </div>
 
   <div class="field">
@@ -29,5 +43,5 @@
     <input type="password" id="reg-pass" placeholder="Create a strong password">
   </div>
 
-  <button class="btn btn-primary btn-full" onclick="doRegister()">Create Account</button>
+  <button class="btn btn-primary btn-full" id="btn-register" onclick="doRegister()">Create Account</button>
 </div>
